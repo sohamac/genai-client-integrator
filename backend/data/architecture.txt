@@ -1,0 +1,15 @@
+System Architecture Overview
+
+The backend is a FastAPI service that exposes a single query endpoint. On startup, it loads text documents from the backend/data directory, splits them into paragraph-level chunks, and builds a TF-IDF matrix over those chunks using scikit-learn.
+
+Document Retrieval
+
+When a query arrives, it is vectorized with the same TF-IDF vectorizer and compared against every chunk using cosine similarity. The top-scoring chunks above a similarity threshold of zero are returned as the answer, along with the filenames they came from.
+
+Deployment
+
+The project is containerized with Docker. The backend and frontend each have their own Dockerfile, and docker-compose.yml wires them together for local development.
+
+Known Limitations
+
+This retrieval layer uses TF-IDF rather than dense embeddings, so it matches on shared vocabulary rather than semantic meaning. There is no LLM in the loop to synthesize a natural-language answer from the retrieved passages, and there is no authentication or per-tenant data isolation.
